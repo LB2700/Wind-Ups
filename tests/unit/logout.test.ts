@@ -54,6 +54,14 @@ describe('POST /api/logout', () => {
 		expect(mockSignOut).toHaveBeenCalledWith({ scope: 'global' });
 	});
 
+	it('falls back to the home page for a same-origin URL with a double-slash pathname', async () => {
+		const response = await logoutUser(makeContext({ returnTo: 'http://localhost:4321//blog/archive' }));
+
+		expect(response.status).toBe(303);
+		expect(response.headers.get('location')).toBe('/');
+		expect(mockSignOut).toHaveBeenCalledWith({ scope: 'global' });
+	});
+
 	it('returns to the page with an error when Supabase sign-out fails', async () => {
 		mockSignOut.mockResolvedValue({
 			error: { name: 'AuthApiError', message: 'Sign-out failed' },

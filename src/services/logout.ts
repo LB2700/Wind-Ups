@@ -11,7 +11,8 @@ function getReturnTo(value: FormDataEntryValue | null, request: Request): string
 
 	try {
 		const destination = new URL(value, request.url);
-		if (destination.origin !== new URL(request.url).origin) {
+		// A path starting with // would be interpreted as a network-path redirect.
+		if (destination.origin !== new URL(request.url).origin || destination.pathname.startsWith('//')) {
 			return '/';
 		}
 
